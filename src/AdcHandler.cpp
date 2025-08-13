@@ -4,6 +4,7 @@ AdcHandler::AdcHandler()
 {
     this->adc = new HX711();
     adc->begin(LOADCELL_DOUT_PIN, LOADCELL_SCK_PIN);
+    this->setFactor();
 }
 
 AdcHandler::~AdcHandler()

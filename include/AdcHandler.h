@@ -13,8 +13,8 @@ private:
 public:
     AdcHandler();
     ~AdcHandler();
-    float getValue(uint8_t filter = 5);
-    void setFactor(float factor);
+    float getValue(uint8_t filter = 5);                // Retorna o valor lido do ADC
+    void setFactor(float factor = DEFAULT_CAL_FACTOR); // Define o fator de calibração do ADC
 };
 
 #endif
