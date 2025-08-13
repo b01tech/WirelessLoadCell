@@ -3,12 +3,14 @@
 
 AdcHandler adc;
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
     Serial.println("Sistema iniciado");
 }
 
-void loop() {
+void loop()
+{
     float value = adc.getValue();
     Serial.println(value);
     delay(1000);
