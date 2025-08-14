@@ -4,7 +4,8 @@ BLEHandler::BLEHandler()
 {
     pServer = nullptr;
     pService = nullptr;
-    pCharacteristic = nullptr;
+    pLoadCellCharacteristic = nullptr;
+    pBatteryCharacteristic = nullptr;
 }
 
 BLEHandler::~BLEHandler()
@@ -23,15 +24,22 @@ void BLEHandler::begin()
     // Cria o serviço BLE
     pService = pServer->createService(BLE_SERVICE_UUID);
 
-    // Cria um pacote de dados
-    pCharacteristic = pService->createCharacteristic(
-        BLE_CHARACTERISTIC_UUID,
+    // Cria característica para dados da célula de carga
+    pLoadCellCharacteristic = pService->createCharacteristic(
+        BLE_LOADCELL_CHARACTERISTIC_UUID,
         BLECharacteristic::PROPERTY_READ |
             BLECharacteristic::PROPERTY_WRITE |
             BLECharacteristic::PROPERTY_NOTIFY);
 
-    // Adiciona descritor para permitir notificações
-    pCharacteristic->addDescriptor(new BLE2902());
+    // Cria característica para nível de bateria
+    pBatteryCharacteristic = pService->createCharacteristic(
+        BLE_BATTERY_CHARACTERISTIC_UUID,
+        BLECharacteristic::PROPERTY_READ |
+            BLECharacteristic::PROPERTY_NOTIFY);
+
+    // Adiciona descritores para permitir notificações
+    pLoadCellCharacteristic->addDescriptor(new BLE2902());
+    pBatteryCharacteristic->addDescriptor(new BLE2902());
 
     // Inicia o serviço BLE
     pService->start();
@@ -52,18 +60,36 @@ bool BLEHandler::conectado()
     return (pServer->getConnectedCount() > 0);
 }
 
-void BLEHandler::online(float data)
+void BLEHandler::online(float loadCellData)
 {
     if (this->conectado())
-        this->sendData(data);
+    {
+        this->sendLoadCellData(loadCellData);
+        this->sendBatteryLevel(this->getBatteryVoltage());
+    }
     this->publish();
 }
 
-void BLEHandler::sendData(float data)
+void BLEHandler::sendLoadCellData(float data)
 {
-    String valorStr = "DATA: ";
+    String valorStr = "LOADCELL: ";
     valorStr += String(data, 4);
-    valorStr += "/n";
-    pCharacteristic->setValue((uint8_t *)valorStr.c_str(), valorStr.length());
-    pCharacteristic->notify();
+    valorStr += "\n";
+    pLoadCellCharacteristic->setValue((uint8_t *)valorStr.c_str(), valorStr.length());
+    pLoadCellCharacteristic->notify();
+}
+
+void BLEHandler::sendBatteryLevel(float voltage)
+{
+    String voltageStr = "BATTERY: ";
+    voltageStr += String(voltage, 2);
+    voltageStr += "V\n";
+    pBatteryCharacteristic->setValue((uint8_t *)voltageStr.c_str(), voltageStr.length());
+    pBatteryCharacteristic->notify();
+}
+
+float BLEHandler::getBatteryVoltage()
+{
+    // Retorna valor fixo para teste - futuramente implementar leitura real
+    return BATTERY_VOLTAGE_FIXED;
 }
